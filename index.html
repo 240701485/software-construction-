@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CertForge — Digital Certificate Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="scanline"></div>
+
+<!-- SIDEBAR NAV -->
+<nav class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">⬡</div>
+    <div>
+      <div class="brand-name">CertForge</div>
+      <div class="brand-sub">Certificate System v2.0</div>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">◈</span> Dashboard
+    </li>
+    <li class="nav-item" data-page="generate" onclick="navigate('generate')">
+      <span class="nav-icon">◉</span> Generate
+    </li>
+    <li class="nav-item" data-page="batch" onclick="navigate('batch')">
+      <span class="nav-icon">◫</span> Batch Issue
+    </li>
+    <li class="nav-item" data-page="verify" onclick="navigate('verify')">
+      <span class="nav-icon">◎</span> Verify
+    </li>
+    <li class="nav-item" data-page="records" onclick="navigate('records')">
+      <span class="nav-icon">◰</span> Records
+    </li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="course-badge">Software Construction</div>
+    <div class="course-term">Spring 2026</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Certificate Management Overview</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary" onclick="navigate('generate')">+ New Certificate</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Issued</div>
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-trend">↑ All time</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">This Batch</div>
+        <div class="stat-num" id="stat-batch">0</div>
+        <div class="stat-trend">Last batch run</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Templates</div>
+        <div class="stat-num">3</div>
+        <div class="stat-trend">Completion · Merit · Honors</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Verified</div>
+        <div class="stat-num" id="stat-verified">0</div>
+        <div class="stat-trend">Successful lookups</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h2 class="panel-title">Recent Certificates</h2>
+        <div id="recent-list" class="recent-list">
+          <div class="empty-state">No certificates issued yet. <span onclick="navigate('generate')" class="link">Create one →</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">Certificate Preview</h2>
+        <div class="cert-preview-mini" id="preview-mini">
+          <div class="mini-cert">
+            <div class="mini-seal">⬡</div>
+            <div class="mini-title">Certificate of Completion</div>
+            <div class="mini-recipient">Recipient Name</div>
+            <div class="mini-course">Software Construction — Spring 2026</div>
+            <div class="mini-id">CERT-XXXXXX</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATE PAGE -->
+  <div id="page-generate" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Generate Certificate</h1>
+        <p class="page-sub">Issue a single certificate</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h2 class="panel-title">Certificate Details</h2>
+        <div class="form-group">
+          <label class="form-label">Recipient Full Name</label>
+          <input class="form-input" id="gen-name" type="text" placeholder="e.g. Alexandra Chen" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Student ID</label>
+          <input class="form-input" id="gen-sid" type="text" placeholder="e.g. STU-2026-0042" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Certificate Type</label>
+          <select class="form-input" id="gen-type" onchange="updateLivePreview()">
+            <option value="completion">Certificate of Completion</option>
+            <option value="merit">Certificate of Merit</option>
+            <option value="honors">Certificate of Honors</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Course / Module</label>
+          <input class="form-input" id="gen-course" type="text" value="Software Construction" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Issue Date</label>
+          <input class="form-input" id="gen-date" type="date" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Issued By (Instructor)</label>
+          <input class="form-input" id="gen-instructor" type="text" placeholder="e.g. Prof. Marcus Webb" oninput="updateLivePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Grade / Score (optional)</label>
+          <input class="form-input" id="gen-grade" type="text" placeholder="e.g. A+ / 98%" oninput="updateLivePreview()">
+        </div>
+        <button class="btn-primary full-width" onclick="issueCertificate()">Issue Certificate</button>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Live Preview</h2>
+        <div id="live-preview-wrap">
+          <canvas id="cert-canvas" width="700" height="500"></canvas>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px;">
+          <button class="btn-secondary" onclick="downloadCurrentCert()">↓ Download PNG</button>
+          <button class="btn-outline" onclick="copyID()">⧉ Copy Cert ID</button>
+        </div>
+        <div class="cert-id-display" id="cert-id-display">Generate a certificate to get its ID</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BATCH PAGE -->
+  <div id="page-batch" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Batch Issue</h1>
+        <p class="page-sub">Generate certificates for multiple recipients at once</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <h2 class="panel-title">Batch Configuration</h2>
+        <div class="form-group">
+          <label class="form-label">Certificate Type</label>
+          <select class="form-input" id="batch-type">
+            <option value="completion">Certificate of Completion</option>
+            <option value="merit">Certificate of Merit</option>
+            <option value="honors">Certificate of Honors</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Course</label>
+          <input class="form-input" id="batch-course" type="text" value="Software Construction">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Issue Date</label>
+          <input class="form-input" id="batch-date" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Instructor</label>
+          <input class="form-input" id="batch-instructor" type="text" placeholder="Prof. Name">
+        </div>
+
+        <div class="divider"></div>
+
+        <h3 class="panel-title" style="font-size:14px; margin-bottom:12px;">Recipients List</h3>
+        <div class="form-group">
+          <label class="form-label">Paste CSV (Name, StudentID, Grade — one per line)</label>
+          <textarea class="form-input form-textarea" id="batch-csv" placeholder="Alexandra Chen, STU-001, A+
+Marcus Webb, STU-002, A
+Priya Sharma, STU-003, B+
+James Okafor, STU-004, A-
+Luna Martinez, STU-005, A"></textarea>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="loadSampleData()">Load Sample Data</button>
+          <button class="btn-outline" onclick="clearBatch()">Clear</button>
+        </div>
+
+        <div class="divider"></div>
+        <button class="btn-primary full-width" onclick="runBatch()">⚡ Run Batch Generation</button>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Batch Results</h2>
+        <div id="batch-progress" class="hidden">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+          <div class="progress-label" id="progress-label">Processing...</div>
+        </div>
+        <div id="batch-results" class="batch-results">
+          <div class="empty-state">Run a batch to see results here.</div>
+        </div>
+        <div id="batch-dl-wrap" class="hidden" style="margin-top:16px; display:flex; gap:10px;">
+          <button class="btn-primary" onclick="downloadBatchZip()">↓ Download All as ZIP</button>
+          <button class="btn-secondary" onclick="downloadBatchCSV()">↓ Export CSV Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERIFY PAGE -->
+  <div id="page-verify" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Verify Certificate</h1>
+        <p class="page-sub">Authenticate a certificate by its unique ID</p>
+      </div>
+    </div>
+
+    <div class="verify-center">
+      <div class="panel verify-panel">
+        <div class="verify-icon">◎</div>
+        <h2 class="panel-title" style="text-align:center;">Enter Certificate ID</h2>
+        <div class="form-group">
+          <input class="form-input verify-input" id="verify-input" type="text" placeholder="e.g. CERT-A3F2-9B1C" oninput="this.value = this.value.toUpperCase()">
+        </div>
+        <button class="btn-primary full-width" onclick="verifyCert()">Verify Now</button>
+        <div id="verify-result" class="verify-result hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECORDS PAGE -->
+  <div id="page-records" class="page">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Certificate Records</h1>
+        <p class="page-sub">All issued certificates</p>
+      </div>
+      <div class="header-actions">
+        <input class="form-input search-input" type="text" placeholder="Search records…" oninput="filterRecords(this.value)">
+        <button class="btn-secondary" onclick="exportAllCSV()">↓ Export All</button>
+      </div>
+    </div>
+    <div class="panel">
+      <table class="records-table" id="records-table">
+        <thead>
+          <tr>
+            <th>Cert ID</th>
+            <th>Recipient</th>
+            <th>Student ID</th>
+            <th>Type</th>
+            <th>Course</th>
+            <th>Date</th>
+            <th>Grade</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="records-body">
+          <tr><td colspan="8" class="empty-state">No records yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
